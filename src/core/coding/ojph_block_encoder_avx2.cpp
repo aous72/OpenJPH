@@ -400,7 +400,7 @@ namespace ojph {
     //
     /////////////////////////////////////////////////////////////////////////
 
-    struct vlc_struct {
+    struct vlc_struct_avx2 {
       //storage
       ui8* buf;      //pointer to data buffer
       ui32 pos;      //position of next writing within buf
@@ -413,7 +413,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    vlc_init(vlc_struct* vlcp, ui32 buffer_size, ui8* data)
+    vlc_init(vlc_struct_avx2* vlcp, ui32 buffer_size, ui8* data)
     {
       vlcp->buf = data + buffer_size - 1; //points to last byte
       vlcp->pos = 1;                      //locations will be all -pos
@@ -427,7 +427,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    vlc_drain(vlc_struct* vlcp)
+    vlc_drain(vlc_struct_avx2* vlcp)
     {
       while (vlcp->used_bits >= 8) {
         int escape = (int)vlcp->last_greater_than_8F;
@@ -446,7 +446,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    vlc_encode(vlc_struct* vlcp, ui64 cwd, int cwd_len)
+    vlc_encode(vlc_struct_avx2* vlcp, ui64 cwd, int cwd_len)
     {
       while (true) {
         int avail = 64 - vlcp->used_bits;
@@ -468,7 +468,7 @@ namespace ojph {
     //
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    terminate_mel_vlc(mel_struct* melp, vlc_struct* vlcp)
+    terminate_mel_vlc(mel_struct* melp, vlc_struct_avx2* vlcp)
     {
       if (melp->run > 0)
         mel_emit_bits(melp, 1, 1);
@@ -510,7 +510,7 @@ namespace ojph {
 //
 /////////////////////////////////////////////////////////////////////////
 
-    struct ms_struct {
+    struct ms_struct_avx2 {
       //storage
       ui8* buf;        //pointer to data buffer
       ui32 pos;        //position of next writing within buf
@@ -523,7 +523,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    ms_init(ms_struct* msp, ui32 buffer_size, ui8* data)
+    ms_init(ms_struct_avx2* msp, ui32 buffer_size, ui8* data)
     {
       msp->buf = data;
       msp->pos = 0;
@@ -535,7 +535,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    ms_drain(ms_struct* msp)
+    ms_drain(ms_struct_avx2* msp)
     {
       if (msp->last_was_ff) {
         if (msp->used_bits < 7)
@@ -594,7 +594,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    ms_encode_nodefer(ms_struct* msp, ui64 cwd, int cwd_len)
+    ms_encode_nodefer(ms_struct_avx2* msp, ui64 cwd, int cwd_len)
     {
       while (true) {
         int avail = 64 - msp->used_bits;
@@ -614,7 +614,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     // static inline void
-    // ms_encode(ms_struct* msp, ui64 cwd, int cwd_len)
+    // ms_encode(ms_struct_avx2* msp, ui64 cwd, int cwd_len)
     // {
     //   int avail = 64 - msp->used_bits;
     //   if (likely(cwd_len <= avail)) {
@@ -634,7 +634,7 @@ namespace ojph {
 
     //////////////////////////////////////////////////////////////////////////
     static inline void
-    ms_terminate(ms_struct* msp)
+    ms_terminate(ms_struct_avx2* msp)
     {
       ms_drain(msp);
       if (msp->used_bits)
@@ -796,7 +796,7 @@ static void rotate_matrix(__m256i *matrix)
     matrix[1] = tmp1;
 }
 
-static void proc_ms_encode(ms_struct *msp,
+static void proc_ms_encode(ms_struct_avx2 *msp,
                            __m256i &tuple_vec,
                            __m256i &uq_vec,
                            __m256i &rho_vec,
@@ -1098,7 +1098,7 @@ build_vlc_uvlc_pair(ui32 *tuple, ui32 *u_q, ui32 i,
     size += entry & 0x1F;
 }
 
-static void proc_vlc_encode(vlc_struct *vlcp, ui32 *tuple,
+static void proc_vlc_encode(vlc_struct_avx2 *vlcp, ui32 *tuple,
                             ui32 *u_q, ui32 ignore, const ui32 *uvlc_tbl)
 {
     ui32 i_max = 8 - (ignore / 2);
@@ -1122,7 +1122,7 @@ template<int PASS>
 OJPH_FORCE_INLINE void encode_x_loop(
     ui32 *sp, ui32 stride, ui32 height, ui32 y,
     ui32 n_loop, ui32 _width, ui32 ignore, ui32 p,
-    mel_struct &mel, vlc_struct &vlc, ms_struct &ms,
+    mel_struct &mel, vlc_struct_avx2 &vlc, ms_struct_avx2 &ms,
     __m256i *e_val_vec, __m256i &prev_e_val_vec,
     __m256i *cx_val_vec, __m256i &prev_cx_val_vec,
     ui32 &prev_cq,
@@ -1257,9 +1257,9 @@ void ojph_encode_codeblock_avx2(ui32* buf, ui32 missing_msbs,
 
     mel_struct mel;
     mel_init(&mel, mel_size, mel_buf);
-    vlc_struct vlc;
+    vlc_struct_avx2 vlc;
     vlc_init(&vlc, vlc_size, vlc_buf);
-    ms_struct ms;
+    ms_struct_avx2 ms;
     ms_init(&ms, ms_size, ms_buf);
 
     const ui32 p = 30 - missing_msbs;

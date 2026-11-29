@@ -42,6 +42,7 @@
 #include <cstdlib>
 #include <cassert>
 #include <cstring>
+#include <cstdint>
 #include <type_traits>
 
 #include "ojph_arch.h"
@@ -83,13 +84,13 @@ namespace ojph {
     void alloc()
     {
       assert(preallocation);
-      if (size_data + size_obj > allocated_data)
+      size_t required = checked_add(size_data, size_obj);
+      if (required > allocated_data)
       {
-        // We should be here once only, because, in subsequent, calls we
-        // should have size_data + size_obj <= allocated_data
+        size_t headroom = required / 20 + (required % 20 != 0);
+        size_t new_size = checked_add(required, headroom);
         free(store);
-        allocated_data = size_data + size_obj;
-        allocated_data = allocated_data + (allocated_data + 19) / 20; // 5%
+        allocated_data = new_size;
         store = malloc(allocated_data);
         if (store == NULL)
           OJPH_ERROR(0x00090001, "malloc failed");
@@ -123,15 +124,44 @@ namespace ojph {
     }
 
   private:
+    static size_t checked_add(size_t a, size_t b)
+    {
+      if (b > SIZE_MAX - a)
+        OJPH_ERROR(0x00090002, "memory allocation size overflow");
+      return a + b;
+    }
+
+    static size_t checked_mul(size_t a, size_t b)
+    {
+      const size_t half_max = (size_t)1 << (sizeof(size_t) * 4);
+      // If both are <= half_max - 1, product is guaranteed <= SIZE_MAX
+      if ((a | b) < half_max)
+          return a * b;
+      // division only if needed
+      if (a != 0 && b > SIZE_MAX / a)
+        OJPH_ERROR(0x00090003, "memory allocation size overflow");
+      return a * b;
+    }
+
+    template<typename T, int N>
+    static size_t calc_total_bytes(size_t num_ele, ui32 pre_size)
+    {
+      // Bytes for num_ele elements, rounded up to the N-byte alignment.
+      // (similar to calc_aligned_size<T, N>, but with overflow calculations.)
+      size_t bytes = checked_mul(num_ele, sizeof(T));
+      bytes = checked_add(bytes, (size_t)N - 1);
+      bytes &= ~((size_t)N - 1);
+      // Add the guarded prefix and the alignment slack used by align_ptr.
+      size_t total = checked_add(bytes,
+                                 checked_mul((size_t)pre_size, sizeof(T)));
+      return checked_add(total, (size_t)(2 * N - 1));
+    }
+
     template<typename T, int N>
     void pre_alloc_local(size_t num_ele, ui32 pre_size, size_t& sz)
     {
       assert(preallocation);
-      num_ele = calc_aligned_size<T, N>(num_ele);
-      size_t total = (num_ele + pre_size) * sizeof(T);
-      total += 2*N - 1;
-
-      sz += total;
+      sz = checked_add(sz, calc_total_bytes<T, N>(num_ele, pre_size));
     }
 
     template<typename T, int N>
@@ -139,14 +169,18 @@ namespace ojph {
                         size_t& avail_sz, void*& avail_p)
     {
       assert(!preallocation);
-      num_ele = calc_aligned_size<T, N>(num_ele);
-      size_t total = (num_ele + pre_size) * sizeof(T);
-      total += 2*N - 1;
+      size_t total = calc_total_bytes<T, N>(num_ele, pre_size);
+
+      // If the pre-allocation accounting was exceeded (e.g. an earlier size
+      // computation wrapped), fail before handing out a pointer that points
+      // outside the backing store.
+      if (avail_sz < total)
+        OJPH_ERROR(0x00090004,
+          "internal allocation accounting underflow");
 
       T* p = align_ptr<T, N>((T*)avail_p + pre_size);
       avail_p = (ui8*)avail_p + total;
       avail_sz -= total;
-      assert((avail_sz & 0x8000000000000000llu) == 0);
       return p;
     }
 

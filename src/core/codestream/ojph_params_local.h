@@ -240,7 +240,8 @@ namespace ojph {
         if (XTOsiz > XOsiz || YTOsiz > YOsiz)
           OJPH_ERROR(0x00040002,
             "Tile offset has to be smaller than the image offset");
-        if (XTsiz + XTOsiz <= XOsiz || YTsiz + YTOsiz <= YOsiz)
+        if ((ui64)XTsiz + (ui64)XTOsiz <= (ui64)XOsiz
+          || (ui64)YTsiz + (ui64)YTOsiz <= (ui64)YOsiz)
           OJPH_ERROR(0x00040003,
             "The top left tile must intersect with the image");
         if (Xsiz <= XOsiz || Ysiz <= YOsiz)

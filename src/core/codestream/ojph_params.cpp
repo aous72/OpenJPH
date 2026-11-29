@@ -3493,7 +3493,7 @@ namespace ojph {
         }
       }
       if (bytes != 0)
-        OJPH_ERROR(0x000500F3, "The length of an ATK marker segment "
+        OJPH_ERROR(0x000500F5, "The length of an ATK marker segment "
           "(ATK-Latk) is not correct");
 
       return true;

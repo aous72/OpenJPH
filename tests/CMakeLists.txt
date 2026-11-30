@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the tests of the SigProp pass on the 64 bit block decoder
+add_executable(
+  test_sigprop_bin_center64
+  test_sigprop_bin_center64.cpp
+)
+
+target_link_libraries(
+  test_sigprop_bin_center64
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -154,6 +166,7 @@ gtest_add_tests(TARGET test_tlm)
 gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
+gtest_add_tests(TARGET test_sigprop_bin_center64)
 gtest_add_tests(TARGET test_atk)
 
 if (MSVC)

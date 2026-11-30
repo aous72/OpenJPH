@@ -1546,7 +1546,7 @@ namespace ojph {
                   // new_sig has newly-discovered sig. samples during SPP
                   // find the signs and update decoded_data
                   ui64 *dp = dpp + x;
-                  ui64 val = 3u << (p - 2);
+                  ui64 val = 3ULL << (p - 2);
                   col_mask = 0xFu;
                   for (int i = 0; i < 4; ++i, ++dp, col_mask <<= 4)
                   {

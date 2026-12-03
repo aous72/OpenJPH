@@ -122,6 +122,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the DFS (downsampling factor styles) marker tests
+add_executable(
+  test_dfs
+  test_dfs.cpp
+)
+
+target_link_libraries(
+  test_dfs
+  openjph
+  GTest::gtest_main
+)
+
 # configure the tests of signed samples on paths that double a sample
 add_executable(
   test_signed_shift
@@ -155,6 +167,7 @@ gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
 gtest_add_tests(TARGET test_atk)
+gtest_add_tests(TARGET test_dfs)
 
 if (MSVC)
   add_custom_command(TARGET test_executables POST_BUILD

@@ -127,8 +127,7 @@ namespace ojph {
 
       ui32 num_tileparts = 0;
       point index;
-      rect tile_rect, recon_tile_rect;
-      ui32 ds = 1 << skipped_res_for_recon;
+      rect tile_rect;
       for (index.y = 0; index.y < num_tiles.h; ++index.y)
       {
         ui32 y0 = sz.get_tile_offset().y
@@ -138,12 +137,6 @@ namespace ojph {
         tile_rect.org.y = ojph_max(y0, sz.get_image_offset().y);
         tile_rect.siz.h =
           ojph_min(y1, sz.get_image_extent().y) - tile_rect.org.y;
-
-        recon_tile_rect.org.y = ojph_max(ojph_div_ceil(y0, ds),
-          ojph_div_ceil(sz.get_image_offset().y, ds));
-        recon_tile_rect.siz.h = ojph_min(ojph_div_ceil(y1, ds),
-          ojph_div_ceil(sz.get_image_extent().y, ds))
-          - recon_tile_rect.org.y;
 
         for (index.x = 0; index.x < num_tiles.w; ++index.x)
         {
@@ -155,14 +148,8 @@ namespace ojph {
           tile_rect.siz.w =
             ojph_min(x1, sz.get_image_extent().x) - tile_rect.org.x;
 
-          recon_tile_rect.org.x = ojph_max(ojph_div_ceil(x0, ds),
-            ojph_div_ceil(sz.get_image_offset().x, ds));
-          recon_tile_rect.siz.w = ojph_min(ojph_div_ceil(x1, ds),
-            ojph_div_ceil(sz.get_image_extent().x, ds))
-            - recon_tile_rect.org.x;
-
           ui32 tps = 0; // number of tileparts for this tile
-          tile::pre_alloc(this, tile_rect, recon_tile_rect, tps);
+          tile::pre_alloc(this, tile_rect, tps);
           num_tileparts += tps;
         }
       }

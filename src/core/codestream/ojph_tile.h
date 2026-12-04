@@ -61,7 +61,7 @@ namespace ojph {
     {
     public:
       static void pre_alloc(codestream *codestream, const rect& tile_rect,
-                            const rect& recon_tile_rect, ui32 &num_tileparts);
+                            ui32 &num_tileparts);
       void finalize_alloc(codestream *codestream, const rect& tile_rect,
                           ui32 tile_idx, ui32& offset, ui32 &num_tileparts);
 

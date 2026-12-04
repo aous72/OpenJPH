@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the QCD (quantization step sizes) marker tests
+add_executable(
+  test_qcd
+  test_qcd.cpp
+)
+
+target_link_libraries(
+  test_qcd
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -155,6 +167,7 @@ gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
 gtest_add_tests(TARGET test_atk)
+gtest_add_tests(TARGET test_qcd)
 
 if (MSVC)
   add_custom_command(TARGET test_executables POST_BUILD

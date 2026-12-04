@@ -1804,7 +1804,10 @@ namespace ojph {
       else if (irrev == 1)
         assert(0);
       else if (irrev == 2) //scalar expounded
-        num_bits = (SPqcd.u16[idx] >> 11) - 1;
+      {
+        num_bits = SPqcd.u16[idx] >> 11;
+        num_bits = num_bits == 0 ? 0 : num_bits - 1;
+      }
       else
         assert(0);
 
@@ -1828,8 +1831,8 @@ namespace ojph {
       else if (irrev == 2) //scalar expounded
       {
         for (ui32 i = 0; i < num_subbands; ++i) {
-          ui32 t = (SPqcd.u16[i] >> 11) - 1;
-          num_bits = ojph_max(num_bits, t);
+          ui32 t = SPqcd.u16[i] >> 11;
+          num_bits = ojph_max(num_bits, t == 0 ? 0 : t - 1);
         }
       }
       else

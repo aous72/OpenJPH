@@ -1237,6 +1237,31 @@ namespace ojph {
     //////////////////////////////////////////////////////////////////////////
     line_buf* codestream::pull(ui32 &comp_num)
     {
+      // The end of the image must be detected before pulling, because the
+      // line returned by this call has already been reconstructed; testing
+      // after the fact, as exchange() can afford to do, either drops the
+      // last line or lets cur_comp/cur_line run past the end of the image.
+      if (planar) //one component at a time; skip the exhausted ones
+      {
+        while (cur_comp < num_comps
+            && cur_line >= recon_comp_size[cur_comp].h)
+        {
+          cur_line = 0;
+          cur_tile_row = 0;
+          ++cur_comp;
+        }
+        if (cur_comp >= num_comps)
+        {
+          comp_num = 0;
+          return NULL;
+        }
+      }
+      else if (cur_line >= recon_comp_size[0].h)
+      {
+        comp_num = 0;
+        return NULL;
+      }
+
       bool success = false;
       while (!success)
       {
@@ -1254,28 +1279,13 @@ namespace ojph {
       comp_num = cur_comp;
 
       if (planar) //process one component at a time
-      {
-        if (++cur_line >= recon_comp_size[cur_comp].h)
-        {
-          cur_line = 0;
-          cur_tile_row = 0;
-          if (cur_comp++ >= num_comps)
-          {
-            comp_num = 0;
-            return NULL;
-          }
-        }
-      }
+        ++cur_line;
       else //process all component for a line
       {
         if (++cur_comp >= num_comps)
         {
           cur_comp = 0;
-          if (cur_line++ >= recon_comp_size[cur_comp].h)
-          {
-            comp_num = 0;
-            return NULL;
-          }
+          ++cur_line;
         }
       }
 

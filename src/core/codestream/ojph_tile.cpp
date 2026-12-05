@@ -738,15 +738,15 @@ namespace ojph {
           {
             bool found = false;
             ui32 comp_num = 0;
-            point smallest(INT_MAX, INT_MAX), cur;
+            point smallest, cur;
             for (ui32 c = 0; c < num_comps; ++c)
             {
               if (!comps[c].get_top_left_precinct(r, cur))
                 continue;
-              else
-                found = true;
 
-              if (cur.y < smallest.y)
+              if (!found)
+              { found = true; smallest = cur; comp_num = c; }
+              else if (cur.y < smallest.y)
               { smallest = cur; comp_num = c; }
               else if (cur.y == smallest.y && cur.x < smallest.x)
               { smallest = cur; comp_num = c; }
@@ -765,17 +765,17 @@ namespace ojph {
           bool found = false;
           ui32 comp_num = 0;
           ui32 res_num = 0;
-          point smallest(INT_MAX, INT_MAX), cur;
+          point smallest, cur;
           for (ui32 c = 0; c < num_comps; ++c)
           {
             for (ui32 r = 0; r <= comps[c].get_num_decompositions(); ++r)
             {
               if (!comps[c].get_top_left_precinct(r, cur))
                 continue;
-              else
-                found = true;
 
-              if (cur.y < smallest.y)
+              if (!found)
+              { found = true; smallest = cur; comp_num = c; res_num = r; }
+              else if (cur.y < smallest.y)
               { smallest = cur; comp_num = c; res_num = r; }
               else if (cur.y == smallest.y && cur.x < smallest.x)
               { smallest = cur; comp_num = c; res_num = r; }
@@ -814,15 +814,15 @@ namespace ojph {
           {
             bool found = false;
             ui32 res_num = 0;
-            point smallest(INT_MAX, INT_MAX), cur;
+            point smallest, cur;
             for (ui32 r = 0; r <= max_decompositions; ++r)
             {
               if (!comps[c].get_top_left_precinct(r, cur)) //res exist?
                 continue;
-              else
-                found = true;
 
-              if (cur.y < smallest.y)
+              if (!found)
+              { found = true; smallest = cur; res_num = r; }
+              else if (cur.y < smallest.y)
               { smallest = cur; res_num = r; }
               else if (cur.y == smallest.y && cur.x < smallest.x)
               { smallest = cur; res_num = r; }
@@ -886,15 +886,15 @@ namespace ojph {
             {
               bool found = false;
               ui32 comp_num = 0;
-              point smallest(INT_MAX, INT_MAX), cur;
+              point smallest, cur;
               for (ui32 c = 0; c < num_comps; ++c)
               {
                 if (!comps[c].get_top_left_precinct(r, cur))
                   continue;
-                else
-                  found = true;
 
-                if (cur.y < smallest.y)
+                if (!found)
+                { found = true; smallest = cur; comp_num = c; }
+                else if (cur.y < smallest.y)
                 { smallest = cur; comp_num = c; }
                 else if (cur.y == smallest.y && cur.x < smallest.x)
                 { smallest = cur; comp_num = c; }
@@ -913,17 +913,17 @@ namespace ojph {
             bool found = false;
             ui32 comp_num = 0;
             ui32 res_num = 0;
-            point smallest(INT_MAX, INT_MAX), cur;
+            point smallest, cur;
             for (ui32 c = 0; c < num_comps; ++c)
             {
               for (ui32 r = 0; r <= comps[c].get_num_decompositions(); ++r)
               {
                 if (!comps[c].get_top_left_precinct(r, cur))
                   continue;
-                else
-                  found = true;
 
-                if (cur.y < smallest.y)
+                if (!found)
+                { found = true; smallest = cur; comp_num = c; res_num = r; }
+                else if (cur.y < smallest.y)
                 { smallest = cur; comp_num = c; res_num = r; }
                 else if (cur.y == smallest.y && cur.x < smallest.x)
                 { smallest = cur; comp_num = c; res_num = r; }
@@ -949,15 +949,15 @@ namespace ojph {
             {
               bool found = false;
               ui32 res_num = 0;
-              point smallest(INT_MAX, INT_MAX), cur;
+              point smallest, cur;
               for (ui32 r = 0; r <= max_decompositions; ++r)
               {
                 if (!comps[c].get_top_left_precinct(r, cur)) //res exist?
                   continue;
-                else
-                  found = true;
 
-                if (cur.y < smallest.y)
+                if (!found)
+                { found = true; smallest = cur; res_num = r; }
+                else if (cur.y < smallest.y)
                 { smallest = cur; res_num = r; }
                 else if (cur.y == smallest.y && cur.x < smallest.x)
                 { smallest = cur; res_num = r; }

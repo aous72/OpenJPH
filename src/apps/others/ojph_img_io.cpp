@@ -1114,11 +1114,6 @@ namespace ojph {
         "with max_bitdepth = 16, the source codestream has max_bitdepth=%d"
         ", the decoded data will be truncated to 16 bits", max_bitdepth);
     }
-    if (num_components > 4)
-    {
-      OJPH_ERROR(0x030000B2, "TIFF IO is currently limited to files with "
-        "num_components=1 to 4");
-    }
 
     assert(tiff_handle == NULL && buffer == NULL);
     if ((tiff_handle = TIFFOpen(filename, "w")) == NULL)
@@ -1182,6 +1177,12 @@ namespace ojph {
     ui32 *bit_depth)
   {
     assert(tiff_handle == NULL); //configure before opening
+
+    if (num_components < 1 || num_components > 4)
+    {
+      OJPH_ERROR(0x030000B2, "TIFF IO is currently limited to files with "
+        "num_components=1 to 4");
+    }
 
     this->width = width;
     this->height = height;

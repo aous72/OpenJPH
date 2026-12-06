@@ -311,6 +311,11 @@ int main(int argc, char *argv[]) {
         codestream.set_planar(false);
         ojph::param_siz siz = codestream.access_siz();
 
+        if (siz.get_num_components() > 4)
+          OJPH_ERROR(0x0200000E,
+            "The file has %d color components; this cannot be saved to"
+            " a .tif(f) file (at most 4 are supported)\n",
+            siz.get_num_components());
         bool all_same = true;
         ojph::point p = siz.get_downsampling(0);
         for (unsigned int i = 1; i < siz.get_num_components(); ++i)

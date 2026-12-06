@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the tests of the precinct ordering progressions
+add_executable(
+  test_precinct_order
+  test_precinct_order.cpp
+)
+
+target_link_libraries(
+  test_precinct_order
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -154,6 +166,7 @@ gtest_add_tests(TARGET test_tlm)
 gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
+gtest_add_tests(TARGET test_precinct_order)
 gtest_add_tests(TARGET test_atk)
 
 if (MSVC)

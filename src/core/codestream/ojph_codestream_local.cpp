@@ -788,6 +788,11 @@ namespace ojph {
           skip_marker(file, "CPF", NULL, OJPH_MSG_NO_MSG, false);
         else if (marker_idx == 3)
         {
+          // A second COD segment would change the number of decompositions
+          // after COC segments have already been read against the first one.
+          if (received_markers & 1)
+            OJPH_ERROR(0x0003005A, "The codestream has more than one COD "
+              "marker segment in its main header, where only one is allowed");
           cod.read(file);
           received_markers |= 1;
           ojph::param_cod c(&cod);

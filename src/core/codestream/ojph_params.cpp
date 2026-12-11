@@ -1291,6 +1291,17 @@ namespace ojph {
 
       ui8 num_decompositions =  get_num_decompositions();
       if (Scod & 1) {
+        // The number of precinct sizes carried here is one more than the
+        // number of decompositions, which this segment takes from the COD
+        // segment when it defers to a DFS segment.  Reading it before the
+        // COD segment would size the list from the default number of
+        // decompositions, leaving the precinct sizes of the remaining
+        // resolutions unset at 0, which is not a legal value.
+        if (is_dfs_defined() && top_cod->Lcod == 0)
+          OJPH_ERROR(0x0005012F, "A COC marker segment that defers to a DFS "
+            "marker segment takes its number of decompositions from the COD "
+            "marker segment, and must therefore come after it; in this "
+            "codestream it comes before it.");
         for (int i = 0; i <= num_decompositions; ++i) {
           if (file->read(&SPcod.precinct_size[i], 1) != 1)
             OJPH_ERROR(0x0005012A, "error reading COC segment");

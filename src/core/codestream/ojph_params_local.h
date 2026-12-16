@@ -738,7 +738,7 @@ namespace ojph {
       ui32 get_MAGB() const;
       ui32 get_Kmax(const param_dfs* dfs, ui32 num_decompositions,
                     ui32 resolution, ui32 subband) const;
-      ui32 propose_precision(const param_cod* cod) const;
+      ui32 propose_precision(const param_cod* cod, ui32 comp_num) const;
       float get_irrev_delta(const param_dfs* dfs,
                             ui32 num_decompositions, ui32 comp_num,
                             ui32 resolution, ui32 subband) const;

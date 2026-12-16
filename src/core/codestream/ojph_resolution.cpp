@@ -206,7 +206,7 @@ namespace ojph {
         allocator->pre_alloc_obj<lifting_buf>(num_steps + 2);
 
         const param_qcd* qp = codestream->access_qcd()->get_qcc(comp_num);
-        ui32 precision = qp->propose_precision(cdp);
+        ui32 precision = qp->propose_precision(cdp, comp_num);
         const param_atk* atk = cdp->access_atk();
         bool reversible = atk->is_reversible();
 
@@ -481,7 +481,7 @@ namespace ojph {
         aug->line = lines + num_steps + 1;
 
         const param_qcd* qp = codestream->access_qcd()->get_qcc(comp_num);
-        ui32 precision = qp->propose_precision(cdp);
+        ui32 precision = qp->propose_precision(cdp, comp_num);
 
         // initiate storage of line_buf
         ui32 width = res_rect.siz.w + 1;

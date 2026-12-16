@@ -1745,13 +1745,13 @@ namespace ojph {
     }
 
     //////////////////////////////////////////////////////////////////////////
-    ui32 param_qcd::propose_precision(const param_cod* cod) const
+    ui32 param_qcd::propose_precision(const param_cod* cod,
+                                      ui32 comp_num) const
     {
-      ui32 comp_idx = cod->get_comp_idx();
       ui32 precision = 0;
       const param_cod *main =
         cod->get_coc(param_cod::OJPH_COD_DEFAULT);
-      if (main->is_employing_color_transform() && comp_idx < 3)
+      if (main->is_employing_color_transform() && comp_num < 3)
       {
         for (ui32 i = 0; i < 3; ++i) {
           const param_qcd* p = this->get_qcc(i);

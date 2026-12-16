@@ -44,7 +44,7 @@
 #include "ojph_codestream.h"
 #include "ojph_params.h"
 
-// Input layout (4 control bytes + pixel data):
+// Input layout (6 control bytes + pixel data):
 //   byte 0: [6:0] width-1  (1..128)
 //   byte 1: [6:0] height-1 (1..128)
 //   byte 2: [1:0] num_components-1 (1..4)
@@ -54,11 +54,20 @@
 //           [6]   color_transform
 //   byte 3: [2:0] num_decompositions (0..5, clamped)
 //           [3]   planar
-//   bytes 4+: pixel data (each byte becomes one sample)
+//   byte 4: extended encode options (lights the profile/TLM/tilepart
+//           machinery that no other harness exercises):
+//           [1:0] profile (0 none, 1 imf, 2 broadcast)
+//           [2]   request TLM marker
+//           [4:3] tilepart divisions (1 components, 2 resolutions, 3 both)
+//           [7:5] progression order (LRCP RLCP RPCL PCRL CPRL)
+//   byte 5: [1:0] tile-size divisor-1 (1..4), tiles = image/(divisor)
+//   bytes 6+: pixel data (each byte becomes one sample)
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size)
 {
-  if (Size < 5) {
+  // 6 control bytes plus at least one byte of pixel data: the pixel
+  // consumer below indexes pixels modulo pixels_len, which must stay > 0.
+  if (Size < 7) {
     return 0;
   }
 
@@ -72,13 +81,18 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size)
   bool color_transform = (Data[2] >> 6) & 1;
   ojph::ui32 num_decomps = Data[3] & 0x07;
   bool planar          = (Data[3] >> 3) & 1;
+  ojph::ui32 profile_sel  =  Data[4]       & 0x03;
+  bool tlm_marker         = (Data[4] >> 2) & 0x01;
+  ojph::ui32 tilepart_sel = (Data[4] >> 3) & 0x03;
+  ojph::ui32 prog_sel     = (Data[4] >> 5) & 0x07;
+  ojph::ui32 tile_div     = (Data[5] & 0x03) + 1;
 
   if (num_decomps > 5) num_decomps = 5;
   if (num_comps < 3)   color_transform = false;
   if (color_transform) planar = false;
 
-  const uint8_t *pixels = Data + 4;
-  size_t pixels_len = Size - 4;
+  const uint8_t *pixels = Data + 6;
+  size_t pixels_len = Size - 6;
   size_t pix_idx = 0;
 
   try
@@ -91,13 +105,32 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size)
     for (ojph::ui32 c = 0; c < num_comps; ++c)
       siz.set_component(c, ojph::point(1, 1), bit_depth, is_signed);
 
+    // Multi-tile images: smaller tiles mean more tiles, which drives the
+    // tile-part machinery (fill_tlm, tile::flush) that a single-tile
+    // codestream never exercises.
+    ojph::ui32 tile_w = width / tile_div;
+    ojph::ui32 tile_h = height / tile_div;
+    if (tile_w == 0) tile_w = 1;
+    if (tile_h == 0) tile_h = 1;
+    siz.set_tile_size(ojph::size(tile_w, tile_h));
+
     ojph::param_cod cod = cs.access_cod();
     cod.set_num_decomposition(num_decomps);
     cod.set_color_transform(color_transform);
     cod.set_reversible(reversible);
+    static const char *prog_orders[5] = {"LRCP", "RLCP", "RPCL", "PCRL", "CPRL"};
+    cod.set_progression_order(prog_orders[prog_sel <= 4 ? prog_sel : 4]);
 
     if (!reversible)
       cs.access_qcd().set_irrev_quant(0.0005f);
+
+    if (profile_sel == 1)
+      cs.set_profile("imf");
+    else if (profile_sel == 2)
+      cs.set_profile("broadcast");
+    cs.set_tilepart_divisions((tilepart_sel & 2) != 0,
+                              (tilepart_sel & 1) != 0);
+    cs.request_tlm_marker(tlm_marker);
 
     cs.set_planar(planar);
 
@@ -146,8 +179,16 @@ int main(int argc, char **argv) {
     return -1;
   }
   rewind(f);
-  std::vector<uint8_t> buf(len);
-  size_t n = fread(buf.data(), 1, len, f);
+  // Prepend 6 control bytes (defaults: 64x64, 1 comp 8-bit lossless, no
+  // profile/TLM/tileparts/LRCP, single tile)
+  std::vector<uint8_t> buf(len + 6);
+  buf[0] = 63;  // width-1
+  buf[1] = 63;  // height-1
+  buf[2] = 0;   // 1 comp, 8-bit, unsigned, lossless, no colour transform
+  buf[3] = 0;   // 0 decompositions, interleaved
+  buf[4] = 0;   // no profile, no TLM, no tilepart divisions, LRCP
+  buf[5] = 0;   // tile divisor 1 (single tile)
+  size_t n = fread(buf.data() + 6, 1, len, f);
   if(n != static_cast<size_t>(len)) {
     return -1;
   }

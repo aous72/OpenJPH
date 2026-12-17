@@ -91,7 +91,7 @@ namespace ojph {
       allocator->pre_alloc_obj<coded_cb_header>((size_t)num_blocks.area());
 
       const param_qcd* qp = codestream->access_qcd()->get_qcc(comp_num);
-      ui32 precision = qp->propose_precision(cdp);
+      ui32 precision = qp->propose_precision(cdp, comp_num);
       const param_atk* atk = cdp->access_atk();
       bool reversible = atk->is_reversible();
 
@@ -162,7 +162,7 @@ namespace ojph {
         delta = d;
         delta_inv = (1.0f/d);
       }
-      ui32 precision = qcd->propose_precision(cdp);
+      ui32 precision = qcd->propose_precision(cdp, comp_num);
 
       this->empty = ((band_rect.siz.w == 0) || (band_rect.siz.h == 0));
       if (this->empty)

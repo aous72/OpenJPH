@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the tests of the sample precision of the colour components
+add_executable(
+  test_rct_precision
+  test_rct_precision.cpp
+)
+
+target_link_libraries(
+  test_rct_precision
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -155,6 +167,7 @@ gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
 gtest_add_tests(TARGET test_atk)
+gtest_add_tests(TARGET test_rct_precision)
 
 if (MSVC)
   add_custom_command(TARGET test_executables POST_BUILD

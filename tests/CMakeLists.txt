@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the tests of COC marker segments that defer to the COD
+add_executable(
+  test_coc_precincts
+  test_coc_precincts.cpp
+)
+
+target_link_libraries(
+  test_coc_precincts
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -155,6 +167,7 @@ gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
 gtest_add_tests(TARGET test_atk)
+gtest_add_tests(TARGET test_coc_precincts)
 
 if (MSVC)
   add_custom_command(TARGET test_executables POST_BUILD

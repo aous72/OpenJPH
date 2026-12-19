@@ -56,6 +56,28 @@ namespace ojph {
   namespace local
   {
     //////////////////////////////////////////////////////////////////////////
+    // A resolution that applies the wavelet in one direction splits every
+    // precinct in that direction between its child resolution and its
+    // subbands, so PPx/PPy must be at least 1 there.  COD and COC reject a
+    // smaller exponent, but only for the resolutions whose PPx/PPy the
+    // marker segment carries: a COC that takes its number of decompositions
+    // from the COD carries fewer of them when it is parsed while the COD is
+    // still at its default, and the entries that were never read are 0.
+    // Halving such an entry wraps the exponent around, and the tag tree
+    // sizes finalize_alloc derives from it then run past level_index.
+    static void check_log_precinct_size(const size& log_PP,
+                                        ui32 transform_flags,
+                                        ui32 comp_num, ui32 res_num)
+    {
+      if (((transform_flags & resolution::HORZ_TRX) != 0 && log_PP.w == 0) ||
+          ((transform_flags & resolution::VERT_TRX) != 0 && log_PP.h == 0))
+        OJPH_ERROR(0x00070003, "Precinct width or height for resolutions "
+          "other than the coarsest must be larger than 1; here, for "
+          "component %d at resolution %d, they are %d and %d, respectively.",
+          comp_num, res_num, 1 << log_PP.w, 1 << log_PP.h);
+    }
+
+    //////////////////////////////////////////////////////////////////////////
     void resolution::pre_alloc(codestream* codestream, const rect& res_rect,
                                const rect& recon_res_rect,
                                ui32 comp_num, ui32 res_num)
@@ -99,6 +121,8 @@ namespace ojph {
         else if (ds == param_dfs::VERT_DWT)
           transform_flags = VERT_TRX;
       }
+      check_log_precinct_size(cdp->get_log_precinct_size(res_num),
+                              transform_flags, comp_num, res_num);
 
       //allocate resolution/subbands
       ui32 trx0 = res_rect.org.x;
@@ -295,6 +319,8 @@ namespace ojph {
         else if (ds == param_dfs::VERT_DWT)
           transform_flags = VERT_TRX;
       }
+      check_log_precinct_size(cdp->get_log_precinct_size(res_num),
+                              transform_flags, comp_num, res_num);
 
       //allocate resolution/subbands
       ui32 trx0 = res_rect.org.x;

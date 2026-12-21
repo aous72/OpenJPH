@@ -865,13 +865,20 @@ namespace ojph {
       for (ui32 c = 0; c < num_comps; ++c)
         max_decompositions = ojph_max(max_decompositions,
           comps[c].get_num_decompositions());
+      // A COC segment can give every component fewer decompositions than
+      // the number of fine resolutions skipped by restrict_input_resolution.
+      // Keep the lowest resolution instead of underflowing the loop bound,
+      // which would make this loop run forever.
+      if (max_decompositions >= skipped_res_for_read)
+        max_decompositions -= skipped_res_for_read;
+      else
+        max_decompositions = 0;
 
       try
       {
         //sequence the reading of precincts according to progression order
         if (prog_order == OJPH_PO_LRCP || prog_order == OJPH_PO_RLCP)
         {
-          max_decompositions -= skipped_res_for_read;
           for (ui32 r = 0; r <= max_decompositions; ++r)
             for (ui32 c = 0; c < num_comps; ++c)
               if (data_left > 0)
@@ -879,7 +886,6 @@ namespace ojph {
         }
         else if (prog_order == OJPH_PO_RPCL)
         {
-          max_decompositions -= skipped_res_for_read;
           for (ui32 r = 0; r <= max_decompositions; ++r)
           {
             while (true)

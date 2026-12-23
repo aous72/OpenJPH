@@ -175,10 +175,12 @@ namespace ojph {
   ////////////////////////////////////////////////////////////////////////////
   void param_cod::set_block_dims(ui32 width, ui32 height)
   {
+    if (width == 0 || height == 0)
+      OJPH_ERROR(0x00050011, "incorrect code block dimensions");
     ui32 log_width = 31 - count_leading_zeros(width);
     ui32 log_height = 31 - count_leading_zeros(height);
-    if (width == 0 || width != (1u << log_width)
-      || height == 0 || height != (1u << log_height)
+    if (width != (1u << log_width)
+      || height != (1u << log_height)
       || log_width < 2 || log_height < 2
       || log_width + log_height > 12)
       OJPH_ERROR(0x00050011, "incorrect code block dimensions");
@@ -198,10 +200,10 @@ namespace ojph {
       {
         size t = precinct_size[i < num_levels ? i : num_levels - 1];
 
-        ui32 PPx = 31 - count_leading_zeros(t.w);
-        ui32 PPy = 31 - count_leading_zeros(t.h);
         if (t.w == 0 || t.h == 0)
           OJPH_ERROR(0x00050021, "precinct width or height cannot be 0");
+        ui32 PPx = 31 - count_leading_zeros(t.w);
+        ui32 PPy = 31 - count_leading_zeros(t.h);
         if (t.w != (1u<<PPx) || t.h != (1u<<PPy))
           OJPH_ERROR(0x00050022,
             "precinct width and height should be a power of 2");
@@ -409,9 +411,18 @@ namespace ojph {
   //
   ////////////////////////////////////////////////////////////////////////////
 
-  //////////////////////////////////////////////////////////////////////////
+  ////////////////////////////////////////////////////////////////////////////
+  static void check_quant_delta(float delta)
+  {
+    if (!(delta > 0.0f) || !std::isfinite(delta))
+      OJPH_ERROR(0x000501B1,
+        "Quantization step size must be positive and finite.");
+  }
+
+  ////////////////////////////////////////////////////////////////////////////
   void param_qcd::set_irrev_quant(float delta)
   {
+    check_quant_delta(delta);
     state->set_delta(delta);
   }
 
@@ -419,6 +430,7 @@ namespace ojph {
   void param_qcd::set_irrev_quant(float delta, size_t num_weights,
                                   const float weights[])
   {
+    check_quant_delta(delta);
     state->set_delta(delta, num_weights, weights);
   }
 
@@ -430,6 +442,7 @@ namespace ojph {
   //////////////////////////////////////////////////////////////////////////
   void param_qcd::set_irrev_quant(ui32 comp_idx, float delta)
   {
+    check_quant_delta(delta);
     state->set_delta(comp_idx, delta);
   }
 
@@ -437,6 +450,7 @@ namespace ojph {
   void param_qcd::set_irrev_quant(ui32 comp_idx, float delta,
                                   size_t num_weights, const float weights[])
   {
+    check_quant_delta(delta);
     state->set_delta(comp_idx, delta, num_weights, weights);
   }
 
@@ -1535,7 +1549,7 @@ namespace ojph {
     void param_qcd::set_qfactor(float qfactor) {
       assert(this->type == QCD_MAIN);
 
-      if (qfactor < 1.0f || qfactor > 100.0f)
+      if (!(qfactor >= 1.0f && qfactor <= 100.0f))
         OJPH_ERROR(0x00050181, "Qfactor must be between 1 and 100, "
           "but was set to %i.", qfactor);
 
@@ -1668,7 +1682,10 @@ namespace ojph {
       int exp = 0, mantissa;
       while (delta < 1.0f)
       { exp++; delta *= 2.0f; }
-      mantissa = (int)round(delta * (float)(1<<11)) - (1<<11);
+      if (delta >= 2.0f)
+        mantissa = 0x7FF;
+      else
+        mantissa = (int)round(delta * (float)(1<<11)) - (1<<11);
       // with rounding, there is a risk that the mantissa becomes
       // equal to 1<<11
       mantissa = mantissa < (1<<11) ? mantissa : 0x7FF;
@@ -2089,7 +2106,7 @@ namespace ojph {
           "between 1 and %d, but %zu were provided.",
           MAX_SUBBAND_COUNT, num_weights);
       for (size_t i = 0; i < num_weights; ++i)
-        if (!(weights[i] > 0.0f))
+        if (!(weights[i] > 0.0f) || !std::isfinite(weights[i]))
           OJPH_ERROR(0x000501A2, "Quantization weights must be positive.");
       memcpy(this->weights, weights, num_weights * sizeof(float));
       this->num_weights = (ui32)num_weights;
@@ -2112,7 +2129,7 @@ namespace ojph {
     {
       assert(this->type == QCD_MAIN);
 
-      if (qfactor < 1.0f || qfactor > 100.0f)
+      if (!(qfactor >= 1.0f && qfactor <= 100.0f))
         OJPH_ERROR(0x00050191, "Qfactor must be between 1 and 100, "
           "but was set to %i.", qfactor);
 

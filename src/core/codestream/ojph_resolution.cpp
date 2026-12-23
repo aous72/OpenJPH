@@ -112,10 +112,10 @@ namespace ojph {
         {
           for (ui32 i = 0; i < 4; ++i)
           {
-            ui32 tbx0 = (trx0 - (i & 1) + 1) >> 1;
-            ui32 tbx1 = (trx1 - (i & 1) + 1) >> 1;
-            ui32 tby0 = (try0 - (i >> 1) + 1) >> 1;
-            ui32 tby1 = (try1 - (i >> 1) + 1) >> 1;
+            ui32 tbx0 = (ui32)(((ui64)trx0 - (i & 1) + 1) >> 1);
+            ui32 tbx1 = (ui32)(((ui64)trx1 - (i & 1) + 1) >> 1);
+            ui32 tby0 = (ui32)(((ui64)try0 - (i >> 1) + 1) >> 1);
+            ui32 tby1 = (ui32)(((ui64)try1 - (i >> 1) + 1) >> 1);
 
             rect re;
             re.org.x = tbx0;
@@ -137,8 +137,8 @@ namespace ojph {
         {
           ui32 tby0, tby1;
           rect re = res_rect;
-          tby0 = (try0 + 1) >> 1;
-          tby1 = (try1 + 1) >> 1;
+          tby0 = (ui32)(((ui64)try0 + 1) >> 1);
+          tby1 = (ui32)(((ui64)try1 + 1) >> 1);
           re.org.y = tby0;
           re.siz.h = tby1 - tby0;
           allocator->pre_alloc_obj<resolution>(1);
@@ -157,8 +157,8 @@ namespace ojph {
         {
           ui32 tbx0, tbx1;
           rect re = res_rect;
-          tbx0 = (trx0 + 1) >> 1;
-          tbx1 = (trx1 + 1) >> 1;
+          tbx0 = (ui32)(((ui64)trx0 + 1) >> 1);
+          tbx1 = (ui32)(((ui64)trx1 + 1) >> 1);
           re.org.x = tbx0;
           re.siz.w = tbx1 - tbx0;
           allocator->pre_alloc_obj<resolution>(1);
@@ -191,9 +191,11 @@ namespace ojph {
       size num_precincts;
       if (trx0 != trx1 && try0 != try1)
       {
-        num_precincts.w = (trx1 + (1 << log_PP.w) - 1) >> log_PP.w;
+        num_precincts.w =
+          (ui32)(((ui64)trx1 + (1 << log_PP.w) - 1) >> log_PP.w);
         num_precincts.w -= trx0 >> log_PP.w;
-        num_precincts.h = (try1 + (1 << log_PP.h) - 1) >> log_PP.h;
+        num_precincts.h =
+          (ui32)(((ui64)try1 + (1 << log_PP.h) - 1) >> log_PP.h);
         num_precincts.h -= try0 >> log_PP.h;
         allocator->pre_alloc_obj<precinct>((size_t)num_precincts.area());
       }
@@ -310,10 +312,10 @@ namespace ojph {
         {
           for (ui32 i = 0; i < 4; ++i)
           {
-            ui32 tbx0 = (trx0 - (i & 1) + 1) >> 1;
-            ui32 tbx1 = (trx1 - (i & 1) + 1) >> 1;
-            ui32 tby0 = (try0 - (i >> 1) + 1) >> 1;
-            ui32 tby1 = (try1 - (i >> 1) + 1) >> 1;
+            ui32 tbx0 = (ui32)(((ui64)trx0 - (i & 1) + 1) >> 1);
+            ui32 tbx1 = (ui32)(((ui64)trx1 - (i & 1) + 1) >> 1);
+            ui32 tby0 = (ui32)(((ui64)try0 - (i >> 1) + 1) >> 1);
+            ui32 tby1 = (ui32)(((ui64)try1 - (i >> 1) + 1) >> 1);
 
             rect re;
             re.org.x = tbx0;
@@ -339,8 +341,8 @@ namespace ojph {
         {
           ui32 tby0, tby1;
           rect re = res_rect;
-          tby0 = (try0 + 1) >> 1;
-          tby1 = (try1 + 1) >> 1;
+          tby0 = (ui32)(((ui64)try0 + 1) >> 1);
+          tby1 = (ui32)(((ui64)try1 + 1) >> 1);
           re.org.y = tby0;
           re.siz.h = tby1 - tby0;
 
@@ -363,8 +365,8 @@ namespace ojph {
         {
           ui32 tbx0, tbx1;
           rect re = res_rect;
-          tbx0 = (trx0 + 1) >> 1;
-          tbx1 = (trx1 + 1) >> 1;
+          tbx0 = (ui32)(((ui64)trx0 + 1) >> 1);
+          tbx1 = (ui32)(((ui64)trx1 + 1) >> 1);
           re.org.x = tbx0;
           re.siz.w = tbx1 - tbx0;
 
@@ -403,9 +405,11 @@ namespace ojph {
       precincts = NULL;
       if (trx0 != trx1 && try0 != try1)
       {
-        num_precincts.w = (trx1 + (1 << log_PP.w) - 1) >> log_PP.w;
+        num_precincts.w =
+          (ui32)(((ui64)trx1 + (1 << log_PP.w) - 1) >> log_PP.w);
         num_precincts.w -= trx0 >> log_PP.w;
-        num_precincts.h = (try1 + (1 << log_PP.h) - 1) >> log_PP.h;
+        num_precincts.h =
+          (ui32)(((ui64)try1 + (1 << log_PP.h) - 1) >> log_PP.h);
         num_precincts.h -= try0 >> log_PP.h;
         precincts =
           allocator->post_alloc_obj<precinct>((size_t)num_precincts.area());

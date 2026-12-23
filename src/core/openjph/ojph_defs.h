@@ -42,6 +42,13 @@
 #include <cstdint>
 #include "ojph_version.h"
 
+// The addition can exceed 32 bits for coordinates close to UINT32_MAX,
+// therefore it is performed in 64 bits.
+static inline uint32_t ojph_div_ceil(uint64_t a, uint64_t b)
+{
+  return (uint32_t)((a + b - 1) / b);
+}
+
 namespace ojph {
 
 /////////////////////////////////////////////////////////////////////////////
@@ -67,7 +74,6 @@ typedef int64_t si64;
 const int NUM_FRAC_BITS = 13;
 
 /////////////////////////////////////////////////////////////////////////////
-#define ojph_div_ceil(a, b) (((a) + (b) - 1) / (b))
 
 /////////////////////////////////////////////////////////////////////////////
 #define ojph_max(a, b) (((a) > (b)) ? (a) : (b))

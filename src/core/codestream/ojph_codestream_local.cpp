@@ -133,7 +133,10 @@ namespace ojph {
       {
         ui32 y0 = sz.get_tile_offset().y
                 + index.y * sz.get_tile_size().h;
-        ui32 y1 = y0 + sz.get_tile_size().h; //end of tile
+        // The tile grid may extend past the image extent; add in 64 bits so
+        // that the end of the last tile cannot wrap around 32 bits.
+        ui32 y1 = (ui32)ojph_min((ui64)y0 + sz.get_tile_size().h,
+                                 (ui64)sz.get_image_extent().y);
 
         tile_rect.org.y = ojph_max(y0, sz.get_image_offset().y);
         tile_rect.siz.h =
@@ -149,7 +152,8 @@ namespace ojph {
         {
           ui32 x0 = sz.get_tile_offset().x
                   + index.x * sz.get_tile_size().w;
-          ui32 x1 = x0 + sz.get_tile_size().w;
+          ui32 x1 = (ui32)ojph_min((ui64)x0 + sz.get_tile_size().w,
+                                   (ui64)sz.get_image_extent().x);
 
           tile_rect.org.x = ojph_max(x0, sz.get_image_offset().x);
           tile_rect.siz.w =
@@ -237,7 +241,8 @@ namespace ojph {
       {
         ui32 y0 = sz.get_tile_offset().y
                 + index.y * sz.get_tile_size().h;
-        ui32 y1 = y0 + sz.get_tile_size().h; //end of tile
+        ui32 y1 = (ui32)ojph_min((ui64)y0 + sz.get_tile_size().h,
+                                 (ui64)sz.get_image_extent().y);
 
         tile_rect.org.y = ojph_max(y0, sz.get_image_offset().y);
         tile_rect.siz.h =
@@ -248,7 +253,8 @@ namespace ojph {
         {
           ui32 x0 = sz.get_tile_offset().x
                   + index.x * sz.get_tile_size().w;
-          ui32 x1 = x0 + sz.get_tile_size().w;
+          ui32 x1 = (ui32)ojph_min((ui64)x0 + sz.get_tile_size().w,
+                                   (ui64)sz.get_image_extent().x);
 
           tile_rect.org.x = ojph_max(x0, sz.get_image_offset().x);
           tile_rect.siz.w =

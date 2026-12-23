@@ -196,6 +196,10 @@ namespace ojph {
 
       void set_num_components(ui32 num_comps)
       {
+        if (num_comps == 0 || num_comps > 65535)
+          OJPH_ERROR(0x00040005,
+            "The number of components must be between 1 and 65535; "
+            "here, it is %u", num_comps);
         Csiz = (ui16)num_comps;
         if (Csiz > old_Csiz)
         {
@@ -211,7 +215,15 @@ namespace ojph {
                          ui32 bit_depth, bool is_signed)
       {
         assert(comp_num < Csiz);
-        assert(downsampling.x != 0 && downsampling.y != 0);
+        if (downsampling.x == 0 || downsampling.x > 255 ||
+            downsampling.y == 0 || downsampling.y > 255)
+          OJPH_ERROR(0x00040006,
+            "Component downsampling factors must be between 1 and 255; "
+            "here, they are %u and %u", downsampling.x, downsampling.y);
+        if (bit_depth == 0 || bit_depth > 38)
+          OJPH_ERROR(0x00040007,
+            "Component bit depth must be between 1 and 38; "
+            "here, it is %u", bit_depth);
         cptr[comp_num].SSiz = (ui8)(bit_depth - 1 + (is_signed ? 0x80 : 0));
         cptr[comp_num].XRsiz = (ui8)downsampling.x;
         cptr[comp_num].YRsiz = (ui8)downsampling.y;

@@ -295,6 +295,18 @@ namespace ojph {
         nlt_ptr[i] = nlp->get_nlt_rec(i);
         reversible[i] = codestream->get_coc(i)->is_reversible();
 
+        // Samples of an irreversible component are converted between floats
+        // and a 32 bit integer line, and the conversion derives its limits by
+        // shifting INT_MIN and INT_MAX right by 32 - bit_depth.  SIZ accepts
+        // bit depths of up to 38, which only the reversible path carries, and
+        // a larger bit depth wraps that shift amount.
+        if (!reversible[i] && num_bits[i] > 32)
+          OJPH_ERROR(0x000300A4, "Component %d has a bit depth of %d and "
+            "employs an irreversible wavelet.  Samples of an "
+            "irreversible component are held in a 32 bit integer "
+            "line, and therefore such a component cannot have a bit "
+            "depth of more than 32", i, num_bits[i]);
+
         if (nlt_ptr[i])
         {
           ui8 bd = nlt_ptr[i]->get_bit_depth();

@@ -81,9 +81,11 @@ namespace ojph {
       ui32 tby1 = band_rect.org.y + band_rect.siz.h;
 
       size num_blocks;
-      num_blocks.w = (tbx1 + (1 << xcb_prime) - 1) >> xcb_prime;
+      num_blocks.w =
+        (ui32)(((ui64)tbx1 + (1 << xcb_prime) - 1) >> xcb_prime);
       num_blocks.w -= tbx0 >> xcb_prime;
-      num_blocks.h = (tby1 + (1 << ycb_prime) - 1) >> ycb_prime;
+      num_blocks.h =
+        (ui32)(((ui64)tby1 + (1 << ycb_prime) - 1) >> ycb_prime);
       num_blocks.h -= tby0 >> ycb_prime;
 
       allocator->pre_alloc_obj<codeblock>(num_blocks.w);
@@ -174,9 +176,11 @@ namespace ojph {
       ui32 tby1 = band_rect.org.y + band_rect.siz.h;
 
       num_blocks = size();
-      num_blocks.w = (tbx1 + (1 << xcb_prime) - 1) >> xcb_prime;
+      num_blocks.w =
+        (ui32)(((ui64)tbx1 + (1 << xcb_prime) - 1) >> xcb_prime);
       num_blocks.w -= tbx0 >> xcb_prime;
-      num_blocks.h = (tby1 + (1 << ycb_prime) - 1) >> ycb_prime;
+      num_blocks.h =
+        (ui32)(((ui64)tby1 + (1 << ycb_prime) - 1) >> ycb_prime);
       num_blocks.h -= tby0 >> ycb_prime;
 
       blocks = allocator->post_alloc_obj<codeblock>(num_blocks.w);
@@ -243,24 +247,26 @@ namespace ojph {
       for (ui32 y = 0; y < num_precincts.h; ++y)
       {
         pcy0 = ojph_max(try0, pc_top + (y << log_PP.h));
-        pcy1 = ojph_min(try1, pc_top + ((y + 1) << log_PP.h));
+        pcy1 = (ui32)ojph_min((ui64)try1,
+          (ui64)pc_top + ((ui64)(y + 1) << log_PP.h));
         pcy0 = (pcy0 - (band_num >> 1) + (1 << y_shift) - 1) >> y_shift;
         pcy1 = (pcy1 - (band_num >> 1) + (1 << y_shift) - 1) >> y_shift;
 
         precinct *p = precincts + y * num_precincts.w;
-        yb = ((pcy1 + (1<<ycb_prime) - 1) >> ycb_prime);
+        yb = (ui32)(((ui64)pcy1 + (1<<ycb_prime) - 1) >> ycb_prime);
         yb -= (pcy0 >> ycb_prime);
         colx = 0;
 
         for (ui32 x = 0; x < num_precincts.w; ++x, ++p)
         {
           pcx0 = ojph_max(trx0, pc_lft + (x << log_PP.w));
-          pcx1 = ojph_min(trx1, pc_lft + ((x + 1) << log_PP.w));
+          pcx1 = (ui32)ojph_min((ui64)trx1,
+            (ui64)pc_lft + ((ui64)(x + 1) << log_PP.w));
           pcx0 = (pcx0 - (band_num & 1) + (1 << x_shift) - 1) >> x_shift;
           pcx1 = (pcx1 - (band_num & 1) + (1 << x_shift) - 1) >> x_shift;
 
           rect *bp = p->cb_idxs + band_num;
-          xb = ((pcx1 + (1<<xcb_prime) - 1) >> xcb_prime);
+          xb = (ui32)(((ui64)pcx1 + (1<<xcb_prime) - 1) >> xcb_prime);
           xb -= (pcx0 >> xcb_prime);
 
           bp->org.x = colx;

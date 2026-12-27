@@ -1551,6 +1551,8 @@ namespace ojph {
       int s = 0;
       double bibo_l = bibo_gains::get_bibo_gain_l(num_decomps, true);
       ui32 X = (ui32) ceil(log(bibo_l * bibo_l) / M_LN2);
+      if (num_decomps == 0 && !is_employing_color_transform)
+        X = 1; // samples are coded as they are; -2^(B-1) needs B bits
       SPqcd.u8[s++] = (ui8)(B + X);
       ui32 max_B_plus_X = (ui32)(B + X);
       for (ui32 d = num_decomps; d > 0; --d)

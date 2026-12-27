@@ -44,6 +44,8 @@
 //     the 64 bit path for a bit depth that does not.
 //   * The reversible horizontal analysis of a line that is one sample wide
 //     and starts at an odd position doubles that sample.
+//
+// The most negative sample must also survive when there is no wavelet level.
 //***************************************************************************/
 
 #include <vector>
@@ -172,6 +174,36 @@ TEST(TestSignedShift, OddSingleColumnNegative) {
   for (ojph::ui32 y = 0; y < height; ++y)
     s[0][y] = -1000 - (ojph::si32)y;
   round_trip(width, height, 1, 16, 1, false, 1, s);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// Without a wavelet level the LL subband holds the samples themselves, and the
+// magnitude of the most negative one needs as many bits as the bit depth
+TEST(TestSignedShift, ZeroDecompsMostNegative) {
+  const ojph::ui32 width = 64, height = 16;
+  for (ojph::ui32 bit_depth = 2; bit_depth <= 32; ++bit_depth)
+  {
+    SCOPED_TRACE(bit_depth);
+    const ojph::si64 half = (ojph::si64)1 << (bit_depth - 1);
+    const ojph::si64 values[] = { -half, 0, half - 1, -half / 2 };
+    std::vector<std::vector<ojph::si32> > s(1,
+      std::vector<ojph::si32>(width * height));
+    for (ojph::ui32 i = 0; i < width * height; ++i)
+      s[0][i] = (ojph::si32)values[i % 4];
+    round_trip(width, height, 1, bit_depth, 0, false, 0, s);
+  }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// The same with the RCT, which leaves the fourth component as it is
+TEST(TestSignedShift, ZeroDecompsMostNegativeRct) {
+  const ojph::ui32 width = 64, height = 16;
+  std::vector<std::vector<ojph::si32> > s(4,
+    std::vector<ojph::si32>(width * height));
+  for (ojph::ui32 c = 0; c < 4; ++c)
+    for (ojph::ui32 i = 0; i < width * height; ++i)
+      s[c][i] = ((i >> c) & 1) ? 127 : -128;
+  round_trip(width, height, 4, 8, 0, true, 0, s);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

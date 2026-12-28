@@ -1730,6 +1730,60 @@ TEST(TestExecutables, SimpleEncRev53Raw32Unsigned) {
 ////////////////////////////////////////////////////////////////////////////////
 //                                   main
 ////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////
+// Invalid DPX and PGM/PPM header fields must be rejected rather than
+// reaching the divisions and allocations that use them.
+TEST(TestExecutables, InvalidImageHeaderFieldsAreRejected) {
+  auto write_file = [](const std::string& path,
+                       const std::string& contents) {
+    FILE* file = fopen(path.c_str(), "wb");
+    ASSERT_TRUE(file != NULL);
+    EXPECT_EQ(fwrite(contents.data(), 1, contents.size(), file),
+              contents.size());
+    fclose(file);
+  };
+  auto compress = [](const std::string& input) {
+    std::string result;
+    std::string command = std::string(COMPRESS_EXECUTABLE)
+      + " -i " + OUT_FILE_DIR + input
+      + " -o " + OUT_FILE_DIR + "invalid_header.j2c";
+    return execute(command, result);
+  };
+  write_file(OUT_FILE_DIR "invalid_max.pgm", "P5\n1 1\n0\n");
+  EXPECT_NE(compress("invalid_max.pgm"), 0);
+  write_file(OUT_FILE_DIR "invalid_width.ppm", "P6\n0 1\n255\n");
+  EXPECT_NE(compress("invalid_width.ppm"), 0);
+  write_file(OUT_FILE_DIR "invalid_height.pgm", "P5\n1 0\n255\n");
+  EXPECT_NE(compress("invalid_height.pgm"), 0);
+  std::string dpx(8192, char(0));
+  dpx[0] = 'S';
+  dpx[1] = 'D';
+  dpx[2] = 'P';
+  dpx[3] = 'X';
+  // Big-endian width and height are at offsets 772 and 776, and the
+  // first image element's bit depth is at offset 803.
+  dpx[775] = 1;
+  dpx[779] = 1;
+  dpx[803] = 33;
+  write_file(OUT_FILE_DIR "invalid_bitdepth.dpx", dpx);
+  EXPECT_NE(compress("invalid_bitdepth.dpx"), 0);
+  dpx[803] = 0;
+  write_file(OUT_FILE_DIR "invalid_bitdepth.dpx", dpx);
+  EXPECT_NE(compress("invalid_bitdepth.dpx"), 0);
+  dpx[775] = 0;
+  dpx[803] = 8;
+  write_file(OUT_FILE_DIR "invalid_bitdepth.dpx", dpx);
+  EXPECT_NE(compress("invalid_bitdepth.dpx"), 0);
+  dpx[775] = 1;
+  dpx[779] = 0;
+  write_file(OUT_FILE_DIR "invalid_bitdepth.dpx", dpx);
+  EXPECT_NE(compress("invalid_bitdepth.dpx"), 0);
+  remove(OUT_FILE_DIR "invalid_max.pgm");
+  remove(OUT_FILE_DIR "invalid_width.ppm");
+  remove(OUT_FILE_DIR "invalid_height.pgm");
+  remove(OUT_FILE_DIR "invalid_bitdepth.dpx");
+  remove(OUT_FILE_DIR "invalid_header.j2c");
+}
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   return RUN_ALL_TESTS();

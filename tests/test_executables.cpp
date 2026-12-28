@@ -1731,8 +1731,7 @@ TEST(TestExecutables, SimpleEncRev53Raw32Unsigned) {
 //                                   main
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
-// Invalid DPX and PGM/PPM header fields must be rejected rather than
-// reaching the divisions and allocations that use them.
+// Invalid DPX and PGM/PPM header fields must be rejected.
 TEST(TestExecutables, InvalidImageHeaderFieldsAreRejected) {
   auto write_file = [](const std::string& path,
                        const std::string& contents) {

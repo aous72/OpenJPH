@@ -297,7 +297,13 @@ namespace ojph {
       close();
       OJPH_ERROR(0x03000006, "error in file format for file %s", filename);
     }
-    num_ele_per_line = num_comps * (size_t)width;
+    if (width <= 0 || height <= 0 || max_val <= 0)
+  {
+    close();
+    OJPH_ERROR(0x03000183, "invalid width, height or max value in file %s",
+               filename);
+  }
+  num_ele_per_line = num_comps * (size_t)width;
     bytes_per_sample = max_val > 255 ? 2 : 1;
     max_val_num_bits = 32u - count_leading_zeros(max_val);
     bit_depth[2] = bit_depth[1] = bit_depth [0] = max_val_num_bits;
@@ -1990,7 +1996,12 @@ namespace ojph {
       OJPH_ERROR(0x03000173, "Error reading file %s", filename);
     }
 
-    // read packing
+    if (pixels_per_line == 0 || lines_per_image_element == 0 || bitdepth_for_image_element_1 < 1 || bitdepth_for_image_element_1 > 32)
+  {
+    close();
+    OJPH_ERROR(0x03000184, "invalid DPX width, height or bit depth in file %s", filename);
+  }
+  // read packing
     if (fread(&packing_for_image_element_1, sizeof(uint16_t), 1, file_handle)
         != 1)
     {

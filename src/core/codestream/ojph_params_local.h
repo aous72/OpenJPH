@@ -148,6 +148,25 @@ namespace ojph {
     };
 
     //////////////////////////////////////////////////////////////////////////
+    // Downsampling factors divide 32 bit image coordinates, so they must not
+    // be allowed to wrap; a factor of 0xFFFFFFFF already exceeds any image
+    // extent, and gives the same reconstructed size as a larger one would.
+    static inline ui32 saturating_downsampling(ui32 factor, ui32 multiplier)
+    {
+      ui64 t = (ui64)factor * (ui64)multiplier;
+      return t > 0xFFFFFFFFu ? 0xFFFFFFFFu : (ui32)t;
+    }
+
+    //////////////////////////////////////////////////////////////////////////
+    // The downsampling that comes from skipping a number of resolutions,
+    // where every decomposition level halves both directions.
+    static inline ui32 saturating_res_downsampling(ui32 skipped_resolutions)
+    {
+      return skipped_resolutions < 32 ? (1u << skipped_resolutions)
+                                      : 0xFFFFFFFFu;
+    }
+
+    //////////////////////////////////////////////////////////////////////////
     //
     //
     //

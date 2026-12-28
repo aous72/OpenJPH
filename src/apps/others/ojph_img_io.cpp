@@ -297,12 +297,13 @@ namespace ojph {
       close();
       OJPH_ERROR(0x03000006, "error in file format for file %s", filename);
     }
-    if (width <= 0 || height <= 0 || max_val <= 0)
-  {
-    close();
-    OJPH_ERROR(0x03000183, "invalid width, height or max value in file %s",
-               filename);
-  }
+    if (width == 0 || height == 0 || max_val == 0)
+    {
+      close();
+      OJPH_ERROR(0x03000006,
+                   "error in file format for file %s",
+                   filename);
+    }
     num_ele_per_line = num_comps * (size_t)width;
     bytes_per_sample = max_val > 255 ? 2 : 1;
     max_val_num_bits = 32u - count_leading_zeros(max_val);
@@ -1996,12 +1997,7 @@ namespace ojph {
       OJPH_ERROR(0x03000173, "Error reading file %s", filename);
     }
 
-    if (pixels_per_line == 0 || lines_per_image_element == 0 || bitdepth_for_image_element_1 < 1 || bitdepth_for_image_element_1 > 32)
-  {
-    close();
-    OJPH_ERROR(0x03000184, "invalid DPX width, height or bit depth in file %s", filename);
-  }
-    // read packing
+        // read packing
     if (fread(&packing_for_image_element_1, sizeof(uint16_t), 1, file_handle)
         != 1)
     {
@@ -2042,6 +2038,14 @@ namespace ojph {
     // set ojph properties
     width = pixels_per_line;
     height = lines_per_image_element;
+  if (width == 0 || height == 0 ||
+        bitdepth_for_image_element_1 < 1 ||
+        bitdepth_for_image_element_1 > 32)
+    {
+      close();
+      OJPH_ERROR(0x0300017A, "invalid DPX width, height or bit depth in file %s",
+                   filename);
+    }
     num_comps = 3;  // descriptor field can indicate 1, 3, or 4 comps
     for ( ojph::ui32 c = 0; c < get_num_components(); c++)
     {

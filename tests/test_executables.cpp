@@ -1728,6 +1728,57 @@ TEST(TestExecutables, SimpleEncRev53Raw32Unsigned) {
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// A DPX header whose bit depth is 0 or above 32, and a PGM header whose max
+// value is 0, used to reach a division by zero and a count-leading-zeros of
+// zero in the image readers.  Both files must now be rejected with an error
+// instead of crashing ojph_compress.
+TEST(TestExecutables, InvalidImageHeaderFieldsAreRejected) {
+  // minimal DPX file: 2x1, bit depth 0
+  {
+    std::array<unsigned char, 8192> dpx{};
+    auto put32 = [&dpx](size_t offset, unsigned int value) {
+      dpx[offset] = (unsigned char)(value & 0xff);
+      dpx[offset + 1] = (unsigned char)((value >> 8) & 0xff);
+      dpx[offset + 2] = (unsigned char)((value >> 16) & 0xff);
+      dpx[offset + 3] = (unsigned char)((value >> 24) & 0xff);
+    };
+    put32(0, 0x53445058);    // magic
+    put32(4, 8192 - 64);     // offset to image data
+    put32(16, 8192);         // total file size
+    dpx[770] = 1;            // number of image elements
+    put32(772, 2);           // pixels per line
+    put32(776, 1);           // lines per image element
+    dpx[800] = 50;           // descriptor
+    dpx[803] = 0;            // bit depth
+    put32(808, 8192 - 64);   // offset to data
+    FILE* fh = fopen("./invalid_bitdepth.dpx", "wb");
+    ASSERT_NE(fh, nullptr);
+    ASSERT_EQ(fwrite(dpx.data(), 1, dpx.size(), fh), dpx.size());
+    fclose(fh);
+  }
+  {
+    FILE* fh = fopen("./invalid_maxval.pgm", "wb");
+    ASSERT_NE(fh, nullptr);
+    fputs("P5\n2 1\n0\n\x10\x20", fh);
+    fclose(fh);
+  }
+
+  std::string result;
+  EXPECT_EQ(execute(std::string(COMPRESS_EXECUTABLE) +
+                      " -i ./invalid_bitdepth.dpx"
+                      " -o ./invalid_bitdepth.j2c 2>&1",
+                    result),
+            1);
+  EXPECT_NE(result.find("ojph error"), std::string::npos) << result;
+  EXPECT_EQ(execute(std::string(COMPRESS_EXECUTABLE) +
+                      " -i ./invalid_maxval.pgm"
+                      " -o ./invalid_maxval.j2c 2>&1",
+                    result),
+            1);
+  EXPECT_NE(result.find("ojph error"), std::string::npos) << result;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 //                                   main
 ////////////////////////////////////////////////////////////////////////////////
 int main(int argc, char** argv) {

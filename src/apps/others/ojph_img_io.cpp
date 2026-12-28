@@ -2043,8 +2043,7 @@ namespace ojph {
         bitdepth_for_image_element_1 > 32)
     {
       close();
-      OJPH_ERROR(0x0300017A, "invalid DPX width, height or bit depth in file %s",
-                   filename);
+      OJPH_ERROR(0x0300017A, "invalid DPX width, height or bit depth in file %s", filename);
     }
     num_comps = 3;  // descriptor field can indicate 1, 3, or 4 comps
     for ( ojph::ui32 c = 0; c < get_num_components(); c++)

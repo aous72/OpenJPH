@@ -1997,7 +1997,7 @@ namespace ojph {
       OJPH_ERROR(0x03000173, "Error reading file %s", filename);
     }
 
-        // read packing
+        // read packing 
     if (fread(&packing_for_image_element_1, sizeof(uint16_t), 1, file_handle)
         != 1)
     {

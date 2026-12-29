@@ -51,6 +51,7 @@ add_executable(
   test_executables
   test_executables.cpp
   test_truncated_decode.cpp
+  test_cod_progression.cpp
 )
 
 # test_truncated_decode.cpp drives the library directly, rather than through

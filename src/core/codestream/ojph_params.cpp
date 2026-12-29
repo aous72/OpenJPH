@@ -1208,6 +1208,11 @@ namespace ojph {
       if (file->read(&SPcod.wavelet_trans, 1) != 1)
         OJPH_ERROR(0x0005007A, "error reading COD segment");
 
+      if (SGCod.prog_order > OJPH_PO_CPRL)
+        OJPH_ERROR(0x00050080,
+          "invalid progression order %d in a COD segment; "
+          "only 0 (LRCP) to 4 (CPRL) are defined",
+          SGCod.prog_order);
       if (get_num_decompositions() > 32
         || SPcod.block_width > 8
         || SPcod.block_height > 8

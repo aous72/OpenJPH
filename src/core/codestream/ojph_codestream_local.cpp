@@ -128,7 +128,7 @@ namespace ojph {
       ui32 num_tileparts = 0;
       point index;
       rect tile_rect, recon_tile_rect;
-      ui32 ds = 1 << skipped_res_for_recon;
+      ui32 ds = saturating_res_downsampling(skipped_res_for_recon);
       for (index.y = 0; index.y < num_tiles.h; ++index.y)
       {
         ui32 y0 = sz.get_tile_offset().y

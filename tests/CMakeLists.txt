@@ -146,6 +146,18 @@ target_link_libraries(
   GTest::gtest_main
 )
 
+# configure the tests of decoding at a reduced resolution
+add_executable(
+  test_skip_resolution
+  test_skip_resolution.cpp
+)
+
+target_link_libraries(
+  test_skip_resolution
+  openjph
+  GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_add_tests(TARGET test_executables)
 gtest_add_tests(TARGET test_mixed_coc)
@@ -155,6 +167,7 @@ gtest_add_tests(TARGET test_quant_weights)
 gtest_add_tests(TARGET test_signed_shift)
 gtest_add_tests(TARGET test_placeholder_passes)
 gtest_add_tests(TARGET test_atk)
+gtest_add_tests(TARGET test_skip_resolution)
 
 if (MSVC)
   add_custom_command(TARGET test_executables POST_BUILD

@@ -967,7 +967,8 @@ namespace ojph {
     {
       assert(comp_num < get_num_components());
 
-      point factor(1u << skipped_resolutions, 1u << skipped_resolutions);
+      ui32 t = saturating_res_downsampling(skipped_resolutions);
+      point factor(t, t);
       const param_cod* cdp = cod->get_coc(comp_num);
       if (dfs && cdp && cdp->is_dfs_defined()) {
         ui16 dfs_idx = cdp->get_dfs_index();
@@ -975,8 +976,8 @@ namespace ojph {
         if (d != NULL)
           factor = d->get_res_downsamp(skipped_resolutions);
       }
-      factor.x *= (ui32)cptr[comp_num].XRsiz;
-      factor.y *= (ui32)cptr[comp_num].YRsiz;
+      factor.x = saturating_downsampling(factor.x, cptr[comp_num].XRsiz);
+      factor.y = saturating_downsampling(factor.y, cptr[comp_num].YRsiz);
       return factor;
     }
 
@@ -3208,11 +3209,14 @@ namespace ojph {
       {
         param_dfs::dfs_dwt_type type = get_dwt_type(decomp_level);
         if (type == BIDIR_DWT)
-        { factor.x *= 2; factor.y *= 2; }
+        {
+          factor.x = saturating_downsampling(factor.x, 2);
+          factor.y = saturating_downsampling(factor.y, 2);
+        }
         else if (type == HORZ_DWT)
-          factor.x *= 2;
+          factor.x = saturating_downsampling(factor.x, 2);
         else if (type == VERT_DWT)
-          factor.y *= 2;
+          factor.y = saturating_downsampling(factor.y, 2);
 
         ++decomp_level;
         --skipped_resolutions;

@@ -792,9 +792,9 @@ namespace ojph {
         const ui32 bias = (ui32)(1ULL << (bit_depth - 1)) + 1u;
         for (int i = (int)width; i > 0; --i) {
           float t = *sp++ * mul;
-          si32 v = ojph_round(t);
-          v = t >= fl_low_lim ? v : s32_low_lim;
-          v = t <  fl_up_lim  ? v : s32_up_lim;
+          si32 v = t <  fl_up_lim
+                 ? (t >= fl_low_lim ? ojph_round(t) : s32_low_lim)
+                 : s32_up_lim;
           if (NLT_TYPE3)
             v = (v >= 0) ? v : (si32)(-(ui32)v - bias);
           *dp++ = v;
@@ -802,13 +802,13 @@ namespace ojph {
       }
       else
       {
-        const si32 half = (si32)(1ULL << (bit_depth - 1));
+        const ui32 half = (ui32)(1ULL << (bit_depth - 1));
         for (int i = (int)width; i > 0; --i) {
           float t = *sp++ * mul;
-          si32 v = ojph_round(t);
-          v = t >= fl_low_lim ? v : s32_low_lim;
-          v = t <  fl_up_lim  ? v : s32_up_lim;
-          *dp++ = v + half;
+          si32 v = t <  fl_up_lim
+                 ? (t >= fl_low_lim ? ojph_round(t) : s32_low_lim)
+                 : s32_up_lim;
+          *dp++ = (si32)((ui32)v + half);
         }
       }
     }
@@ -860,10 +860,9 @@ namespace ojph {
       }
       else
       {
-        const si32 half = (si32)(1ULL << (bit_depth - 1));
+        const ui32 half = (ui32)(1ULL << (bit_depth - 1));
         for (int i = (int)width; i > 0; --i) {
-          si32 v = *sp++;
-          v -= half;
+          si32 v = (si32)((ui32)*sp++ - half);
           *dp++ = (float)v * mul;
         }
       }

@@ -108,6 +108,15 @@ namespace ojph {
         this->max_val64[i] = 0;
       const param_cod* coc = codestream->get_coc(comp_idx);
       this->reversible = coc->is_reversible();
+      // Samples of an irreversible component are 32 bit floats in every line
+      // buffer from the subband upwards, and pull_line hands a codeblock a
+      // pointer into the subband line, so only a reversible component has
+      // somewhere to put 64 bit samples.
+      if (this->precision == BUF64 && !this->reversible)
+        OJPH_ERROR(0x000300A4, "The quantization step sizes of component %d "
+          "ask for more than 32 bits per sample, which is available for a "
+          "reversible transform only; the irreversible transform carries "
+          "samples in 32 bit floats.", comp_idx);
       this->resilient = codestream->is_resilient();
       this->stripe_causal = coc->get_block_vertical_causality();
       this->zero_block = false;

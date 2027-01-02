@@ -171,7 +171,8 @@ namespace ojph {
       bool result = true;
       if (bbp->unstuff)
         result = bb_read(bbp);
-      assert(bbp->unstuff == false);
+      if (bbp->unstuff)
+        throw "malformed packet header";
       if (uses_eph)
         bb_skip_eph(bbp);
       bbp->tmp = 0;
